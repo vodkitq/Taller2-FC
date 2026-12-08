@@ -1,0 +1,15 @@
+# Archivos autogenerados por PLY
+parsetab.py
+parser.out
+
+# Cache de Python y Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Entornos virtuales
+.venv/
+venv/
+
+# Sistema operativo
+.DS_Store
