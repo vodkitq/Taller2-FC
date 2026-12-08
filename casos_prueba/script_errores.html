@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>script_errores.gd · Inspector Mini-GDScript</title>
+<style>
+:root {
+    color-scheme: dark;
+    --fondo: #10151e;
+    --panel: #192231;
+    --borde: #46536a;
+    --texto: #e5e7eb;
+    --secundario: #b8c6d8;
+    --verde: #86efac;
+    --rojo: #fda4af;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--texto);
+       font: 1rem/1.55 system-ui, sans-serif; }
+main { max-width: 86rem; margin: auto; padding: 2.5rem 1.25rem; }
+h1 { margin: .35rem 0 .75rem; font-size: clamp(1.6rem, 4vw, 2.7rem);
+     overflow-wrap: anywhere; }
+h2 { margin: 0 0 .75rem; font-size: 1.25rem; }
+h3 { margin: 1rem 0 .4rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+header p, .nota { color: var(--secundario); }
+nav { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin: 1.2rem 0; }
+a { color: #a5e5f9; text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
+.estado, .anotacion { display: inline-block; padding: .2rem .55rem;
+                      border: 1px solid currentColor; border-radius: .4rem; }
+.estado { font-weight: 700; font-size: .9rem; }
+.bien { color: var(--verde); background: #173226; }
+.mal { color: var(--rojo); background: #401e2b; }
+.cuadricula { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+              gap: 1rem; align-items: start; }
+.panel { min-width: 0; padding: 1rem; border: 1px solid var(--borde);
+         border-radius: .75rem; background: var(--panel); }
+.panel:not(.cuadricula .panel) { margin-top: 1rem; }
+code, .visor-codigo, .numeros { font-family: Consolas, 'Courier New', monospace; }
+.visor-codigo { display: grid; grid-template-columns: auto minmax(0, 1fr);
+                max-height: 43rem; overflow: auto; background: var(--fondo);
+                border: 1px solid var(--borde); border-radius: .45rem;
+                font-size: .9rem; line-height: 1.55; }
+.numeros { position: sticky; left: 0; z-index: 1; padding: .7rem .55rem;
+           text-align: right; color: var(--secundario); background: #151d2a;
+           border-right: 1px solid var(--borde); user-select: none; }
+.numeros span { display: block; scroll-margin: 4rem; }
+.numeros span:target { color: var(--fondo); background: #fda4af; font-weight: bold; }
+.visor-codigo pre { margin: 0; padding: .7rem; width: max-content; min-width: 100%;
+                    font: inherit; white-space: pre; tab-size: 4; }
+.GODOT_NODE { color: #67e8f9; }
+.GODOT_ANNOTATION { color: #f0abfc; }
+.KEYWORD { color: #c4b5fd; font-weight: bold; }
+.IDENTIFIER { color: #e5e7eb; }
+.NUMBER { color: #fdba74; }
+.STRING { color: #bef264; }
+.COMMENT { color: #a3b1c6; font-style: italic; }
+.OPERATOR { color: #fda4af; }
+.PUNCTUATION { color: #fde68a; }
+.ERROR_LEXICO { color: #ffffff; background: #a71930; font-weight: bold;
+                text-decoration: underline wavy; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .75rem;
+     margin: 0; overflow-wrap: anywhere; }
+dt { color: var(--secundario); }
+dd { margin: 0; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { padding: .45rem .55rem; text-align: left; vertical-align: top;
+         border-bottom: 1px solid var(--borde); overflow-wrap: anywhere; }
+thead th { color: var(--secundario); }
+tbody tr:last-child > * { border-bottom: 0; }
+.anotacion { font-size: .8rem; }
+.firmas { margin: .2rem 0 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+.firmas li + li { margin-top: .35rem; }
+.arbol, .arbol ul { list-style: none; margin: 0; padding-left: 0; }
+.arbol ul { margin-left: .55rem; padding-left: .85rem; border-left: 1px solid var(--borde); }
+.arbol li { margin: .25rem 0; overflow-wrap: anywhere; }
+.arbol summary { cursor: pointer; padding: .15rem 0; }
+.arbol summary:hover { color: #a5e5f9; }
+.arbol .tipo { color: #c4b5fd; font-weight: 600; }
+.arbol .hoja { padding-left: .9rem; }
+.arbol .meta { color: var(--secundario); font-size: .86rem; margin-left: .9rem; }
+@media (max-width: 54rem) { .cuadricula { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 32rem) { main { padding: 1.25rem .65rem; } .panel { padding: .65rem; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<p>Inspector Mini-GDScript</p>
+<h1>script_errores.gd</h1>
+<span id="estado" class="estado mal">ERROR DE SINTAXIS</span>
+</header>
+<nav aria-label="Secciones">
+<a href="#fuente">Código</a>
+<a href="#inspector">Inspector</a>
+<a href="#ast">AST</a>
+<a href="#diagnosticos">Diagnósticos</a>
+</nav>
+<div class="cuadricula">
+<section class="panel" id="fuente">
+<h2>Código fuente</h2>
+<div class="visor-codigo" role="region" aria-label="Visor de código" tabindex="0"><div class="numeros" aria-hidden="true"><span id="linea-1">1</span><span id="linea-2">2</span><span id="linea-3">3</span><span id="linea-4">4</span><span id="linea-5">5</span><span id="linea-6">6</span><span id="linea-7">7</span><span id="linea-8">8</span><span id="linea-9">9</span><span id="linea-10">10</span><span id="linea-11">11</span><span id="linea-12">12</span><span id="linea-13">13</span><span id="linea-14">14</span><span id="linea-15">15</span><span id="linea-16">16</span><span id="linea-17">17</span><span id="linea-18">18</span><span id="linea-19">19</span><span id="linea-20">20</span><span id="linea-21">21</span><span id="linea-22">22</span><span id="linea-23">23</span><span id="linea-24">24</span><span id="linea-25">25</span><span id="linea-26">26</span></div><pre><code id="codigo"><span class="COMMENT"># Script con errores sintacticos intencionales para probar recuperacion en p_error(p)</span>
+
+<span class="KEYWORD">extends</span> <span class="IDENTIFIER">Node2D</span>
+<span class="KEYWORD">class_name</span> <span class="IDENTIFIER">PruebaErrores</span>
+
+<span class="KEYWORD">var</span> <span class="IDENTIFIER">salud</span> <span class="OPERATOR">=</span> <span class="NUMBER">100</span>
+
+<span class="COMMENT"># Error 1: Expresion aritmetica incompleta (falta operando derecho tras &#x27;*&#x27;)</span>
+<span class="KEYWORD">var</span> <span class="IDENTIFIER">x</span> <span class="OPERATOR">=</span> <span class="NUMBER">10</span> <span class="OPERATOR">*</span>
+
+<span class="KEYWORD">var</span> <span class="IDENTIFIER">mensaje</span> <span class="OPERATOR">=</span> <span class="STRING">&quot;Despues del error 1&quot;</span>
+
+<span class="COMMENT"># Error 2: Condicional &#x27;if&#x27; sin &#x27;:&#x27; ni delimitadores &#x27;{ }&#x27;</span>
+<span class="KEYWORD">if</span> <span class="IDENTIFIER">salud</span> <span class="OPERATOR">&gt;</span> <span class="NUMBER">0</span>
+    <span class="IDENTIFIER">salud</span> <span class="OPERATOR">=</span> <span class="IDENTIFIER">salud</span> <span class="OPERATOR">-</span> <span class="NUMBER">10</span>
+
+<span class="KEYWORD">var</span> <span class="IDENTIFIER">contador</span> <span class="OPERATOR">=</span> <span class="NUMBER">0</span>
+
+<span class="COMMENT"># Error 3: Uso de palabra reservada &#x27;while&#x27; como nombre de funcion y &#x27;=&#x27; invalido</span>
+<span class="KEYWORD">func</span> <span class="KEYWORD">while</span> <span class="OPERATOR">=</span> <span class="KEYWORD">true</span>
+
+<span class="COMMENT"># Sentencia valida al final para verificar recuperacion completa</span>
+<span class="KEYWORD">func</span> <span class="IDENTIFIER">recuperar</span><span class="PUNCTUATION">(</span><span class="PUNCTUATION">)</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+    <span class="KEYWORD">pass</span>
+<span class="PUNCTUATION">}</span>
+</code></pre></div>
+</section>
+<section class="panel" id="inspector">
+<h2>Inspector de Godot</h2>
+<p class="nota">Datos recuperados de un AST parcial.</p><dl><dt>Herencia</dt><dd><code>Node2D</code></dd><dt>Nombre de clase</dt><dd><code>PruebaErrores</code></dd></dl><h3>Variables de nivel superior</h3><table id="variables"><thead><tr><th scope="col">Variable</th><th scope="col">Anotación</th><th scope="col">Valor inicial</th><th scope="col">Línea</th></tr></thead><tbody><tr><th scope="row"><code>salud</code></th><td>—</td><td><code>100</code></td><td><a href="#linea-6" aria-label="Ir a la línea 6">6</a></td></tr><tr><th scope="row"><code>mensaje</code></th><td>—</td><td><code>&quot;Despues del error 1&quot;</code></td><td><a href="#linea-11" aria-label="Ir a la línea 11">11</a></td></tr><tr><th scope="row"><code>contador</code></th><td>—</td><td><code>0</code></td><td><a href="#linea-17" aria-label="Ir a la línea 17">17</a></td></tr></tbody></table><h3>Funciones</h3><ul class="firmas" id="funciones"><li><code>recuperar()</code> · 0 parámetros · L<a href="#linea-23" aria-label="Ir a la línea 23">23</a></li></ul>
+</section>
+</div>
+<section class="panel" id="ast">
+<h2>AST parcial</h2>
+<ul class="arbol"><li data-tipo="Script"><details open><summary><span class="tipo">Script</span> <code>script_errores.gd</code> · L1</summary><ul><li data-tipo="Extends"><div class="hoja"><span class="tipo">Extends</span> <code>Node2D</code> · L3</div></li><li data-tipo="ClassName"><div class="hoja"><span class="tipo">ClassName</span> <code>PruebaErrores</code> · L4</div></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>salud</code> · L6</summary><ul><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>100</code> · L6</div></li></ul></details></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>mensaje</code> · L11</summary><ul><li data-tipo="LiteralCadena"><div class="hoja"><span class="tipo">LiteralCadena</span> <code>&quot;Despues del error 1&quot;</code> · L11</div></li></ul></details></li><li data-tipo="Asignacion"><details><summary><span class="tipo">Asignacion</span> <code>salud</code> · L15</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>-</code> · L15</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>salud</code> · L15</div></li><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>10</code> · L15</div></li></ul></details></li></ul></details></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>contador</code> · L17</summary><ul><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>0</code> · L17</div></li></ul></details></li><li data-tipo="DefFuncion"><details><summary><span class="tipo">DefFuncion</span> <code>recuperar</code> · L23</summary><div class="meta">parametros = <code>[]</code> · cantidad_parametros = <code>0</code></div><ul><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L23</summary><ul><li data-tipo="Pass"><div class="hoja"><span class="tipo">Pass</span> <code>pass</code> · L24</div></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</section>
+<section class="panel" id="diagnosticos">
+<h2>Consola de diagnóstico (3)</h2>
+<table id="errores"><thead><tr><th scope="col">Línea</th><th scope="col">Tipo</th><th scope="col">Token</th><th scope="col">Mensaje</th></tr></thead><tbody><tr><td><a href="#linea-11" aria-label="Ir a la línea 11">11</a></td><td>Sintáctico</td><td><code>&#x27;var&#x27;</code> <small>(VAR)</small></td><td>Error sintáctico en línea 11: token inesperado &#x27;var&#x27; (VAR). Revise la construcción anterior, en la línea 9.</td></tr><tr><td><a href="#linea-15" aria-label="Ir a la línea 15">15</a></td><td>Sintáctico</td><td><code>&#x27;salud&#x27;</code> <small>(IDENTIFIER)</small></td><td>Error sintáctico en línea 15: token inesperado &#x27;salud&#x27; (IDENTIFIER). Revise la construcción anterior, en la línea 14.</td></tr><tr><td><a href="#linea-20" aria-label="Ir a la línea 20">20</a></td><td>Sintáctico</td><td><code>&#x27;while&#x27;</code> <small>(WHILE)</small></td><td>Error sintáctico en línea 20: token inesperado &#x27;while&#x27; (WHILE).</td></tr></tbody></table>
+</section>
+</main>
+</body>
+</html>

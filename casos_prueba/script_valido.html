@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>script_valido.gd · Inspector Mini-GDScript</title>
+<style>
+:root {
+    color-scheme: dark;
+    --fondo: #10151e;
+    --panel: #192231;
+    --borde: #46536a;
+    --texto: #e5e7eb;
+    --secundario: #b8c6d8;
+    --verde: #86efac;
+    --rojo: #fda4af;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--texto);
+       font: 1rem/1.55 system-ui, sans-serif; }
+main { max-width: 86rem; margin: auto; padding: 2.5rem 1.25rem; }
+h1 { margin: .35rem 0 .75rem; font-size: clamp(1.6rem, 4vw, 2.7rem);
+     overflow-wrap: anywhere; }
+h2 { margin: 0 0 .75rem; font-size: 1.25rem; }
+h3 { margin: 1rem 0 .4rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+header p, .nota { color: var(--secundario); }
+nav { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin: 1.2rem 0; }
+a { color: #a5e5f9; text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
+.estado, .anotacion { display: inline-block; padding: .2rem .55rem;
+                      border: 1px solid currentColor; border-radius: .4rem; }
+.estado { font-weight: 700; font-size: .9rem; }
+.bien { color: var(--verde); background: #173226; }
+.mal { color: var(--rojo); background: #401e2b; }
+.cuadricula { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+              gap: 1rem; align-items: start; }
+.panel { min-width: 0; padding: 1rem; border: 1px solid var(--borde);
+         border-radius: .75rem; background: var(--panel); }
+.panel:not(.cuadricula .panel) { margin-top: 1rem; }
+code, .visor-codigo, .numeros { font-family: Consolas, 'Courier New', monospace; }
+.visor-codigo { display: grid; grid-template-columns: auto minmax(0, 1fr);
+                max-height: 43rem; overflow: auto; background: var(--fondo);
+                border: 1px solid var(--borde); border-radius: .45rem;
+                font-size: .9rem; line-height: 1.55; }
+.numeros { position: sticky; left: 0; z-index: 1; padding: .7rem .55rem;
+           text-align: right; color: var(--secundario); background: #151d2a;
+           border-right: 1px solid var(--borde); user-select: none; }
+.numeros span { display: block; scroll-margin: 4rem; }
+.numeros span:target { color: var(--fondo); background: #fda4af; font-weight: bold; }
+.visor-codigo pre { margin: 0; padding: .7rem; width: max-content; min-width: 100%;
+                    font: inherit; white-space: pre; tab-size: 4; }
+.GODOT_NODE { color: #67e8f9; }
+.GODOT_ANNOTATION { color: #f0abfc; }
+.KEYWORD { color: #c4b5fd; font-weight: bold; }
+.IDENTIFIER { color: #e5e7eb; }
+.NUMBER { color: #fdba74; }
+.STRING { color: #bef264; }
+.COMMENT { color: #a3b1c6; font-style: italic; }
+.OPERATOR { color: #fda4af; }
+.PUNCTUATION { color: #fde68a; }
+.ERROR_LEXICO { color: #ffffff; background: #a71930; font-weight: bold;
+                text-decoration: underline wavy; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .75rem;
+     margin: 0; overflow-wrap: anywhere; }
+dt { color: var(--secundario); }
+dd { margin: 0; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { padding: .45rem .55rem; text-align: left; vertical-align: top;
+         border-bottom: 1px solid var(--borde); overflow-wrap: anywhere; }
+thead th { color: var(--secundario); }
+tbody tr:last-child > * { border-bottom: 0; }
+.anotacion { font-size: .8rem; }
+.firmas { margin: .2rem 0 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+.firmas li + li { margin-top: .35rem; }
+.arbol, .arbol ul { list-style: none; margin: 0; padding-left: 0; }
+.arbol ul { margin-left: .55rem; padding-left: .85rem; border-left: 1px solid var(--borde); }
+.arbol li { margin: .25rem 0; overflow-wrap: anywhere; }
+.arbol summary { cursor: pointer; padding: .15rem 0; }
+.arbol summary:hover { color: #a5e5f9; }
+.arbol .tipo { color: #c4b5fd; font-weight: 600; }
+.arbol .hoja { padding-left: .9rem; }
+.arbol .meta { color: var(--secundario); font-size: .86rem; margin-left: .9rem; }
+@media (max-width: 54rem) { .cuadricula { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 32rem) { main { padding: 1.25rem .65rem; } .panel { padding: .65rem; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<p>Inspector Mini-GDScript</p>
+<h1>script_valido.gd</h1>
+<span id="estado" class="estado bien">VÁLIDO</span>
+</header>
+<nav aria-label="Secciones">
+<a href="#fuente">Código</a>
+<a href="#inspector">Inspector</a>
+<a href="#ast">AST</a>
+<a href="#diagnosticos">Diagnósticos</a>
+</nav>
+<div class="cuadricula">
+<section class="panel" id="fuente">
+<h2>Código fuente</h2>
+<div class="visor-codigo" role="region" aria-label="Visor de código" tabindex="0"><div class="numeros" aria-hidden="true"><span id="linea-1">1</span><span id="linea-2">2</span><span id="linea-3">3</span><span id="linea-4">4</span><span id="linea-5">5</span><span id="linea-6">6</span><span id="linea-7">7</span><span id="linea-8">8</span><span id="linea-9">9</span><span id="linea-10">10</span><span id="linea-11">11</span><span id="linea-12">12</span><span id="linea-13">13</span><span id="linea-14">14</span><span id="linea-15">15</span><span id="linea-16">16</span><span id="linea-17">17</span><span id="linea-18">18</span><span id="linea-19">19</span><span id="linea-20">20</span><span id="linea-21">21</span><span id="linea-22">22</span><span id="linea-23">23</span><span id="linea-24">24</span><span id="linea-25">25</span><span id="linea-26">26</span><span id="linea-27">27</span><span id="linea-28">28</span><span id="linea-29">29</span><span id="linea-30">30</span><span id="linea-31">31</span><span id="linea-32">32</span><span id="linea-33">33</span><span id="linea-34">34</span><span id="linea-35">35</span><span id="linea-36">36</span><span id="linea-37">37</span><span id="linea-38">38</span><span id="linea-39">39</span><span id="linea-40">40</span><span id="linea-41">41</span><span id="linea-42">42</span><span id="linea-43">43</span><span id="linea-44">44</span><span id="linea-45">45</span><span id="linea-46">46</span><span id="linea-47">47</span><span id="linea-48">48</span><span id="linea-49">49</span><span id="linea-50">50</span><span id="linea-51">51</span><span id="linea-52">52</span><span id="linea-53">53</span><span id="linea-54">54</span><span id="linea-55">55</span><span id="linea-56">56</span><span id="linea-57">57</span><span id="linea-58">58</span><span id="linea-59">59</span><span id="linea-60">60</span><span id="linea-61">61</span><span id="linea-62">62</span><span id="linea-63">63</span><span id="linea-64">64</span><span id="linea-65">65</span><span id="linea-66">66</span><span id="linea-67">67</span><span id="linea-68">68</span><span id="linea-69">69</span><span id="linea-70">70</span><span id="linea-71">71</span><span id="linea-72">72</span></div><pre><code id="codigo"><span class="COMMENT"># Script de prueba valido en Mini-GDScript</span>
+<span class="COMMENT"># Demuestra metadatos de clase, anotaciones, nodos Godot, funciones,</span>
+<span class="COMMENT"># condicionales anidados, operadores logicos y precedencia aritmetica.</span>
+
+<span class="KEYWORD">extends</span> <span class="IDENTIFIER">CharacterBody2D</span>
+<span class="KEYWORD">class_name</span> <span class="IDENTIFIER">Jugador</span>
+
+<span class="COMMENT"># Variables exportadas al Inspector</span>
+<span class="GODOT_ANNOTATION">@export</span> <span class="KEYWORD">var</span> <span class="IDENTIFIER">salud_maxima</span> <span class="OPERATOR">=</span> <span class="NUMBER">100</span>
+<span class="GODOT_ANNOTATION">@export</span> <span class="KEYWORD">var</span> <span class="IDENTIFIER">velocidad</span> <span class="OPERATOR">=</span> <span class="NUMBER">250.5</span>
+<span class="GODOT_ANNOTATION">@export</span> <span class="KEYWORD">var</span> <span class="IDENTIFIER">nombre_jugador</span> <span class="OPERATOR">=</span> <span class="STRING">&quot;Heroe&quot;</span>
+
+<span class="COMMENT"># Referencias a nodos de la escena</span>
+<span class="GODOT_ANNOTATION">@onready</span> <span class="KEYWORD">var</span> <span class="IDENTIFIER">sprite</span> <span class="OPERATOR">=</span> <span class="GODOT_NODE">$Visual/Sprite2D</span>
+<span class="GODOT_ANNOTATION">@onready</span> <span class="KEYWORD">var</span> <span class="IDENTIFIER">barra_vida</span> <span class="OPERATOR">=</span> <span class="GODOT_NODE">$UI/HUD/BarraVida</span>
+<span class="GODOT_ANNOTATION">@onready</span> <span class="KEYWORD">var</span> <span class="IDENTIFIER">audio_golpe</span> <span class="OPERATOR">=</span> <span class="GODOT_NODE">$Audio/EfectoGolpe</span>
+
+<span class="COMMENT"># Variables normales</span>
+<span class="KEYWORD">var</span> <span class="IDENTIFIER">salud_actual</span> <span class="OPERATOR">=</span> <span class="NUMBER">100</span>
+<span class="KEYWORD">var</span> <span class="IDENTIFIER">armadura</span> <span class="OPERATOR">=</span> <span class="NUMBER">15</span>
+<span class="KEYWORD">var</span> <span class="IDENTIFIER">vivo</span> <span class="OPERATOR">=</span> <span class="KEYWORD">true</span>
+<span class="KEYWORD">var</span> <span class="IDENTIFIER">escudo_activo</span> <span class="OPERATOR">=</span> <span class="KEYWORD">false</span>
+
+<span class="KEYWORD">func</span> <span class="IDENTIFIER">_ready</span><span class="PUNCTUATION">(</span><span class="PUNCTUATION">)</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+    <span class="IDENTIFIER">salud_actual</span> <span class="OPERATOR">=</span> <span class="IDENTIFIER">salud_maxima</span>
+    <span class="KEYWORD">if</span> <span class="IDENTIFIER">vivo</span> <span class="OPERATOR">and</span> <span class="OPERATOR">not</span> <span class="IDENTIFIER">escudo_activo</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+        <span class="KEYWORD">pass</span>
+    <span class="PUNCTUATION">}</span>
+<span class="PUNCTUATION">}</span>
+
+<span class="KEYWORD">func</span> <span class="IDENTIFIER">calcular_dano</span><span class="PUNCTUATION">(</span><span class="IDENTIFIER">base</span><span class="PUNCTUATION">,</span> <span class="IDENTIFIER">multiplicador</span><span class="PUNCTUATION">,</span> <span class="IDENTIFIER">bonus</span><span class="PUNCTUATION">)</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+    <span class="COMMENT"># Precedencia: multiplicacion antes que suma (a + b * c)</span>
+    <span class="KEYWORD">var</span> <span class="IDENTIFIER">dano_estandar</span> <span class="OPERATOR">=</span> <span class="IDENTIFIER">base</span> <span class="OPERATOR">+</span> <span class="IDENTIFIER">multiplicador</span> <span class="OPERATOR">*</span> <span class="IDENTIFIER">bonus</span>
+    <span class="COMMENT"># Precedencia modificada con parentesis ((a + b) * c)</span>
+    <span class="KEYWORD">var</span> <span class="IDENTIFIER">dano_critico</span> <span class="OPERATOR">=</span> <span class="PUNCTUATION">(</span><span class="IDENTIFIER">base</span> <span class="OPERATOR">+</span> <span class="IDENTIFIER">multiplicador</span><span class="PUNCTUATION">)</span> <span class="OPERATOR">*</span> <span class="IDENTIFIER">bonus</span>
+
+    <span class="KEYWORD">if</span> <span class="IDENTIFIER">dano_critico</span> <span class="OPERATOR">&gt;</span> <span class="IDENTIFIER">dano_estandar</span> <span class="OPERATOR">and</span> <span class="IDENTIFIER">multiplicador</span> <span class="OPERATOR">&gt;=</span> <span class="NUMBER">2</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+        <span class="KEYWORD">return</span> <span class="IDENTIFIER">dano_critico</span>
+    <span class="PUNCTUATION">}</span> <span class="KEYWORD">elif</span> <span class="IDENTIFIER">dano_estandar</span> <span class="OPERATOR">&gt;=</span> <span class="NUMBER">10</span> <span class="OPERATOR">or</span> <span class="IDENTIFIER">bonus</span> <span class="OPERATOR">&gt;</span> <span class="NUMBER">0</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+        <span class="KEYWORD">return</span> <span class="IDENTIFIER">dano_estandar</span>
+    <span class="PUNCTUATION">}</span> <span class="KEYWORD">else</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+        <span class="KEYWORD">return</span> <span class="NUMBER">0</span>
+    <span class="PUNCTUATION">}</span>
+<span class="PUNCTUATION">}</span>
+
+<span class="KEYWORD">func</span> <span class="IDENTIFIER">recibir_dano</span><span class="PUNCTUATION">(</span><span class="IDENTIFIER">cantidad</span><span class="PUNCTUATION">,</span> <span class="IDENTIFIER">es_magico</span><span class="PUNCTUATION">)</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+    <span class="KEYWORD">if</span> <span class="OPERATOR">not</span> <span class="IDENTIFIER">vivo</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+        <span class="KEYWORD">return</span> <span class="KEYWORD">false</span>
+    <span class="PUNCTUATION">}</span>
+
+    <span class="KEYWORD">var</span> <span class="IDENTIFIER">dano_final</span> <span class="OPERATOR">=</span> <span class="IDENTIFIER">calcular_dano</span><span class="PUNCTUATION">(</span><span class="IDENTIFIER">cantidad</span><span class="PUNCTUATION">,</span> <span class="NUMBER">2</span><span class="PUNCTUATION">,</span> <span class="NUMBER">5</span><span class="PUNCTUATION">)</span>
+
+    <span class="KEYWORD">if</span> <span class="IDENTIFIER">es_magico</span> <span class="OPERATOR">or</span> <span class="IDENTIFIER">armadura</span> <span class="OPERATOR">&lt;=</span> <span class="NUMBER">0</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+        <span class="IDENTIFIER">salud_actual</span> <span class="OPERATOR">=</span> <span class="IDENTIFIER">salud_actual</span> <span class="OPERATOR">-</span> <span class="IDENTIFIER">dano_final</span>
+    <span class="PUNCTUATION">}</span> <span class="KEYWORD">else</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+        <span class="KEYWORD">if</span> <span class="IDENTIFIER">dano_final</span> <span class="OPERATOR">&gt;</span> <span class="IDENTIFIER">armadura</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+            <span class="IDENTIFIER">salud_actual</span> <span class="OPERATOR">=</span> <span class="IDENTIFIER">salud_actual</span> <span class="OPERATOR">-</span> <span class="PUNCTUATION">(</span><span class="IDENTIFIER">dano_final</span> <span class="OPERATOR">-</span> <span class="IDENTIFIER">armadura</span><span class="PUNCTUATION">)</span>
+        <span class="PUNCTUATION">}</span> <span class="KEYWORD">elif</span> <span class="IDENTIFIER">dano_final</span> <span class="OPERATOR">==</span> <span class="IDENTIFIER">armadura</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+            <span class="IDENTIFIER">salud_actual</span> <span class="OPERATOR">=</span> <span class="IDENTIFIER">salud_actual</span> <span class="OPERATOR">-</span> <span class="NUMBER">1</span>
+        <span class="PUNCTUATION">}</span> <span class="KEYWORD">else</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+            <span class="KEYWORD">pass</span>
+        <span class="PUNCTUATION">}</span>
+    <span class="PUNCTUATION">}</span>
+
+    <span class="KEYWORD">if</span> <span class="IDENTIFIER">salud_actual</span> <span class="OPERATOR">&lt;=</span> <span class="NUMBER">0</span><span class="PUNCTUATION">:</span> <span class="PUNCTUATION">{</span>
+        <span class="IDENTIFIER">salud_actual</span> <span class="OPERATOR">=</span> <span class="NUMBER">0</span>
+        <span class="IDENTIFIER">vivo</span> <span class="OPERATOR">=</span> <span class="KEYWORD">false</span>
+    <span class="PUNCTUATION">}</span>
+
+    <span class="KEYWORD">return</span> <span class="IDENTIFIER">vivo</span>
+<span class="PUNCTUATION">}</span>
+</code></pre></div>
+</section>
+<section class="panel" id="inspector">
+<h2>Inspector de Godot</h2>
+<dl><dt>Herencia</dt><dd><code>CharacterBody2D</code></dd><dt>Nombre de clase</dt><dd><code>Jugador</code></dd></dl><h3>Variables de nivel superior</h3><table id="variables"><thead><tr><th scope="col">Variable</th><th scope="col">Anotación</th><th scope="col">Valor inicial</th><th scope="col">Línea</th></tr></thead><tbody><tr><th scope="row"><code>salud_maxima</code></th><td><code class="anotacion GODOT_ANNOTATION">@export</code></td><td><code>100</code></td><td><a href="#linea-9" aria-label="Ir a la línea 9">9</a></td></tr><tr><th scope="row"><code>velocidad</code></th><td><code class="anotacion GODOT_ANNOTATION">@export</code></td><td><code>250.5</code></td><td><a href="#linea-10" aria-label="Ir a la línea 10">10</a></td></tr><tr><th scope="row"><code>nombre_jugador</code></th><td><code class="anotacion GODOT_ANNOTATION">@export</code></td><td><code>&quot;Heroe&quot;</code></td><td><a href="#linea-11" aria-label="Ir a la línea 11">11</a></td></tr><tr><th scope="row"><code>sprite</code></th><td><code class="anotacion GODOT_ANNOTATION">@onready</code></td><td><code>$Visual/Sprite2D</code></td><td><a href="#linea-14" aria-label="Ir a la línea 14">14</a></td></tr><tr><th scope="row"><code>barra_vida</code></th><td><code class="anotacion GODOT_ANNOTATION">@onready</code></td><td><code>$UI/HUD/BarraVida</code></td><td><a href="#linea-15" aria-label="Ir a la línea 15">15</a></td></tr><tr><th scope="row"><code>audio_golpe</code></th><td><code class="anotacion GODOT_ANNOTATION">@onready</code></td><td><code>$Audio/EfectoGolpe</code></td><td><a href="#linea-16" aria-label="Ir a la línea 16">16</a></td></tr><tr><th scope="row"><code>salud_actual</code></th><td>—</td><td><code>100</code></td><td><a href="#linea-19" aria-label="Ir a la línea 19">19</a></td></tr><tr><th scope="row"><code>armadura</code></th><td>—</td><td><code>15</code></td><td><a href="#linea-20" aria-label="Ir a la línea 20">20</a></td></tr><tr><th scope="row"><code>vivo</code></th><td>—</td><td><code>true</code></td><td><a href="#linea-21" aria-label="Ir a la línea 21">21</a></td></tr><tr><th scope="row"><code>escudo_activo</code></th><td>—</td><td><code>false</code></td><td><a href="#linea-22" aria-label="Ir a la línea 22">22</a></td></tr></tbody></table><h3>Funciones</h3><ul class="firmas" id="funciones"><li><code>_ready()</code> · 0 parámetros · L<a href="#linea-24" aria-label="Ir a la línea 24">24</a></li><li><code>calcular_dano(base, multiplicador, bonus)</code> · 3 parámetros · L<a href="#linea-31" aria-label="Ir a la línea 31">31</a></li><li><code>recibir_dano(cantidad, es_magico)</code> · 2 parámetros · L<a href="#linea-46" aria-label="Ir a la línea 46">46</a></li></ul>
+</section>
+</div>
+<section class="panel" id="ast">
+<h2>Árbol de sintaxis abstracta</h2>
+<ul class="arbol"><li data-tipo="Script"><details open><summary><span class="tipo">Script</span> <code>script_valido.gd</code> · L1</summary><ul><li data-tipo="Extends"><div class="hoja"><span class="tipo">Extends</span> <code>CharacterBody2D</code> · L5</div></li><li data-tipo="ClassName"><div class="hoja"><span class="tipo">ClassName</span> <code>Jugador</code> · L6</div></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>salud_maxima</code> · L9</summary><div class="meta">anotacion = <code>@export</code></div><ul><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>100</code> · L9</div></li></ul></details></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>velocidad</code> · L10</summary><div class="meta">anotacion = <code>@export</code></div><ul><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>250.5</code> · L10</div></li></ul></details></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>nombre_jugador</code> · L11</summary><div class="meta">anotacion = <code>@export</code></div><ul><li data-tipo="LiteralCadena"><div class="hoja"><span class="tipo">LiteralCadena</span> <code>&quot;Heroe&quot;</code> · L11</div></li></ul></details></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>sprite</code> · L14</summary><div class="meta">anotacion = <code>@onready</code></div><ul><li data-tipo="NodoGodot"><div class="hoja"><span class="tipo">NodoGodot</span> <code>$Visual/Sprite2D</code> · L14</div></li></ul></details></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>barra_vida</code> · L15</summary><div class="meta">anotacion = <code>@onready</code></div><ul><li data-tipo="NodoGodot"><div class="hoja"><span class="tipo">NodoGodot</span> <code>$UI/HUD/BarraVida</code> · L15</div></li></ul></details></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>audio_golpe</code> · L16</summary><div class="meta">anotacion = <code>@onready</code></div><ul><li data-tipo="NodoGodot"><div class="hoja"><span class="tipo">NodoGodot</span> <code>$Audio/EfectoGolpe</code> · L16</div></li></ul></details></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>salud_actual</code> · L19</summary><ul><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>100</code> · L19</div></li></ul></details></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>armadura</code> · L20</summary><ul><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>15</code> · L20</div></li></ul></details></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>vivo</code> · L21</summary><ul><li data-tipo="LiteralBooleano"><div class="hoja"><span class="tipo">LiteralBooleano</span> <code>True</code> · L21</div></li></ul></details></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>escudo_activo</code> · L22</summary><ul><li data-tipo="LiteralBooleano"><div class="hoja"><span class="tipo">LiteralBooleano</span> <code>False</code> · L22</div></li></ul></details></li><li data-tipo="DefFuncion"><details><summary><span class="tipo">DefFuncion</span> <code>_ready</code> · L24</summary><div class="meta">parametros = <code>[]</code> · cantidad_parametros = <code>0</code></div><ul><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L24</summary><ul><li data-tipo="Asignacion"><details><summary><span class="tipo">Asignacion</span> <code>salud_actual</code> · L25</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>salud_maxima</code> · L25</div></li></ul></details></li><li data-tipo="Condicional"><details><summary><span class="tipo">Condicional</span> <code>if</code> · L26</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>and</code> · L26</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>vivo</code> · L26</div></li><li data-tipo="OperacionUnaria"><details><summary><span class="tipo">OperacionUnaria</span> <code>not</code> · L26</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>escudo_activo</code> · L26</div></li></ul></details></li></ul></details></li><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L26</summary><ul><li data-tipo="Pass"><div class="hoja"><span class="tipo">Pass</span> <code>pass</code> · L27</div></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li><li data-tipo="DefFuncion"><details><summary><span class="tipo">DefFuncion</span> <code>calcular_dano</code> · L31</summary><div class="meta">parametros = <code>[&#x27;base&#x27;, &#x27;multiplicador&#x27;, &#x27;bonus&#x27;]</code> · cantidad_parametros = <code>3</code></div><ul><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L31</summary><ul><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>dano_estandar</code> · L33</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>+</code> · L33</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>base</code> · L33</div></li><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>*</code> · L33</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>multiplicador</code> · L33</div></li><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>bonus</code> · L33</div></li></ul></details></li></ul></details></li></ul></details></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>dano_critico</code> · L35</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>*</code> · L35</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>+</code> · L35</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>base</code> · L35</div></li><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>multiplicador</code> · L35</div></li></ul></details></li><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>bonus</code> · L35</div></li></ul></details></li></ul></details></li><li data-tipo="Condicional"><details><summary><span class="tipo">Condicional</span> <code>if</code> · L37</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>and</code> · L37</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>&gt;</code> · L37</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>dano_critico</code> · L37</div></li><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>dano_estandar</code> · L37</div></li></ul></details></li><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>&gt;=</code> · L37</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>multiplicador</code> · L37</div></li><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>2</code> · L37</div></li></ul></details></li></ul></details></li><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L37</summary><ul><li data-tipo="Retorno"><details><summary><span class="tipo">Retorno</span> <code>return</code> · L38</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>dano_critico</code> · L38</div></li></ul></details></li></ul></details></li><li data-tipo="RamaElif"><details><summary><span class="tipo">RamaElif</span> <code>elif</code> · L39</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>or</code> · L39</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>&gt;=</code> · L39</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>dano_estandar</code> · L39</div></li><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>10</code> · L39</div></li></ul></details></li><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>&gt;</code> · L39</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>bonus</code> · L39</div></li><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>0</code> · L39</div></li></ul></details></li></ul></details></li><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L39</summary><ul><li data-tipo="Retorno"><details><summary><span class="tipo">Retorno</span> <code>return</code> · L40</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>dano_estandar</code> · L40</div></li></ul></details></li></ul></details></li></ul></details></li><li data-tipo="RamaElse"><details><summary><span class="tipo">RamaElse</span> <code>else</code> · L41</summary><ul><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L41</summary><ul><li data-tipo="Retorno"><details><summary><span class="tipo">Retorno</span> <code>return</code> · L42</summary><ul><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>0</code> · L42</div></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li><li data-tipo="DefFuncion"><details><summary><span class="tipo">DefFuncion</span> <code>recibir_dano</code> · L46</summary><div class="meta">parametros = <code>[&#x27;cantidad&#x27;, &#x27;es_magico&#x27;]</code> · cantidad_parametros = <code>2</code></div><ul><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L46</summary><ul><li data-tipo="Condicional"><details><summary><span class="tipo">Condicional</span> <code>if</code> · L47</summary><ul><li data-tipo="OperacionUnaria"><details><summary><span class="tipo">OperacionUnaria</span> <code>not</code> · L47</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>vivo</code> · L47</div></li></ul></details></li><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L47</summary><ul><li data-tipo="Retorno"><details><summary><span class="tipo">Retorno</span> <code>return</code> · L48</summary><ul><li data-tipo="LiteralBooleano"><div class="hoja"><span class="tipo">LiteralBooleano</span> <code>False</code> · L48</div></li></ul></details></li></ul></details></li></ul></details></li><li data-tipo="DeclaracionVar"><details><summary><span class="tipo">DeclaracionVar</span> <code>dano_final</code> · L51</summary><ul><li data-tipo="LlamadaFunc"><details><summary><span class="tipo">LlamadaFunc</span> <code>calcular_dano</code> · L51</summary><div class="meta">cantidad_argumentos = <code>3</code></div><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>cantidad</code> · L51</div></li><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>2</code> · L51</div></li><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>5</code> · L51</div></li></ul></details></li></ul></details></li><li data-tipo="Condicional"><details><summary><span class="tipo">Condicional</span> <code>if</code> · L53</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>or</code> · L53</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>es_magico</code> · L53</div></li><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>&lt;=</code> · L53</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>armadura</code> · L53</div></li><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>0</code> · L53</div></li></ul></details></li></ul></details></li><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L53</summary><ul><li data-tipo="Asignacion"><details><summary><span class="tipo">Asignacion</span> <code>salud_actual</code> · L54</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>-</code> · L54</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>salud_actual</code> · L54</div></li><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>dano_final</code> · L54</div></li></ul></details></li></ul></details></li></ul></details></li><li data-tipo="RamaElse"><details><summary><span class="tipo">RamaElse</span> <code>else</code> · L55</summary><ul><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L55</summary><ul><li data-tipo="Condicional"><details><summary><span class="tipo">Condicional</span> <code>if</code> · L56</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>&gt;</code> · L56</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>dano_final</code> · L56</div></li><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>armadura</code> · L56</div></li></ul></details></li><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L56</summary><ul><li data-tipo="Asignacion"><details><summary><span class="tipo">Asignacion</span> <code>salud_actual</code> · L57</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>-</code> · L57</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>salud_actual</code> · L57</div></li><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>-</code> · L57</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>dano_final</code> · L57</div></li><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>armadura</code> · L57</div></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li><li data-tipo="RamaElif"><details><summary><span class="tipo">RamaElif</span> <code>elif</code> · L58</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>==</code> · L58</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>dano_final</code> · L58</div></li><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>armadura</code> · L58</div></li></ul></details></li><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L58</summary><ul><li data-tipo="Asignacion"><details><summary><span class="tipo">Asignacion</span> <code>salud_actual</code> · L59</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>-</code> · L59</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>salud_actual</code> · L59</div></li><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>1</code> · L59</div></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li><li data-tipo="RamaElse"><details><summary><span class="tipo">RamaElse</span> <code>else</code> · L60</summary><ul><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L60</summary><ul><li data-tipo="Pass"><div class="hoja"><span class="tipo">Pass</span> <code>pass</code> · L61</div></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li><li data-tipo="Condicional"><details><summary><span class="tipo">Condicional</span> <code>if</code> · L65</summary><ul><li data-tipo="OperacionBinaria"><details><summary><span class="tipo">OperacionBinaria</span> <code>&lt;=</code> · L65</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>salud_actual</code> · L65</div></li><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>0</code> · L65</div></li></ul></details></li><li data-tipo="Bloque"><details><summary><span class="tipo">Bloque</span> · L65</summary><ul><li data-tipo="Asignacion"><details><summary><span class="tipo">Asignacion</span> <code>salud_actual</code> · L66</summary><ul><li data-tipo="LiteralNumero"><div class="hoja"><span class="tipo">LiteralNumero</span> <code>0</code> · L66</div></li></ul></details></li><li data-tipo="Asignacion"><details><summary><span class="tipo">Asignacion</span> <code>vivo</code> · L67</summary><ul><li data-tipo="LiteralBooleano"><div class="hoja"><span class="tipo">LiteralBooleano</span> <code>False</code> · L67</div></li></ul></details></li></ul></details></li></ul></details></li><li data-tipo="Retorno"><details><summary><span class="tipo">Retorno</span> <code>return</code> · L70</summary><ul><li data-tipo="Identificador"><div class="hoja"><span class="tipo">Identificador</span> <code>vivo</code> · L70</div></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</section>
+<section class="panel" id="diagnosticos">
+<h2>Consola de diagnóstico</h2>
+<p class="estado bien">Sin errores</p>
+</section>
+</main>
+</body>
+</html>
